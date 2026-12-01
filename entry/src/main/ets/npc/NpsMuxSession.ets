@@ -113,6 +113,12 @@ export class NpsMuxSession {
           break;
         }
         case MuxFlag.NEW_CONN: {
+          // 重复 id 防护：先关闭并移除旧流，避免覆盖泄漏
+          const old: MuxStream | undefined = this.streams.get(id);
+          if (old !== undefined) {
+            this.streams.delete(id);
+            old.close();
+          }
           const stream: MuxStream = new MuxStream(id,
             (sid: number, read: number, maxSize: number): void => {
               this.handleSendAck(sid, read, maxSize);
