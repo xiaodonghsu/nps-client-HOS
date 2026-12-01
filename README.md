@@ -151,16 +151,6 @@ entry/src/main/ets/
 - 手动划掉应用 / 设备重启
 - 超级省电模式强制停止后台
 
-## 验证清单
-
-- [x] `devecocli build` 编译通过（ArkTS 严格模式 15 文件无告警）
-- [x] 真机（HUAWEI Mate X5）安装启动冒烟通过
-- [ ] tcp 隧道 curl 小请求
-- [ ] >1MB 大文件传输（验证窗口流控）
-- [ ] 息屏传输不中断
-- [ ] 断网 5s 自动重连
-- [ ] 6 分钟以上保活（ping/pong）
-
 ## Roadmap
 
 - [ ] socks5 隧道支持
