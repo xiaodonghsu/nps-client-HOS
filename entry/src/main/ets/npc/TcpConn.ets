@@ -3,7 +3,8 @@ import { BusinessError } from '@kit.BasicServicesKit';
 import { ByteStream } from './ByteStream';
 
 interface WaitEntry {
-  needed: number;
+  minNeeded: number;
+  maxNeeded: number;
   resolve: (data: ArrayBuffer | null) => void;
   timerId: number;
 }
@@ -69,9 +70,19 @@ export class TcpConn {
 
   /** 等待累计 n 字节可读；连接先关闭则 resolve(null)；timeoutMs>0 时超时 resolve(null) */
   waitData(n: number, timeoutMs: number): Promise<ArrayBuffer | null> {
+    return this.waitImpl(n, n, timeoutMs);
+  }
+
+  /** 等待至少 1 字节可读，返回至多 maxBytes 字节；连接关闭或超时 resolve(null) */
+  waitAvailable(maxBytes: number, timeoutMs: number): Promise<ArrayBuffer | null> {
+    return this.waitImpl(1, maxBytes, timeoutMs);
+  }
+
+  private waitImpl(minNeeded: number, maxNeeded: number, timeoutMs: number): Promise<ArrayBuffer | null> {
     return new Promise<ArrayBuffer | null>((resolve) => {
       const entry: WaitEntry = {
-        needed: n,
+        minNeeded: minNeeded,
+        maxNeeded: maxNeeded,
         resolve: resolve,
         timerId: -1
       };
@@ -102,7 +113,8 @@ export class TcpConn {
       if (this.closed) {
         throw new Error('tcp conn closed');
       }
-      await this.sock.send(data);
+      const opts: socket.TCPSendOptions = { data: data };
+      await this.sock.send(opts);
     });
     this.sendChain = task.catch(() => {
       // 链条继续，错误由调用方处理
@@ -160,14 +172,16 @@ export class TcpConn {
   private dispatchWaiters(): void {
     while (this.waiters.length > 0) {
       const head: WaitEntry = this.waiters[0];
-      if (!this.recvBuf.has(head.needed)) {
+      const avail: number = this.recvBuf.length;
+      if (avail < head.minNeeded) {
         return;
       }
       this.waiters.shift();
       if (head.timerId >= 0) {
         clearTimeout(head.timerId);
       }
-      const data: ArrayBuffer | null = this.recvBuf.readExact(head.needed);
+      const n: number = Math.min(head.maxNeeded, avail);
+      const data: ArrayBuffer | null = this.recvBuf.readExact(n);
       head.resolve(data);
     }
   }

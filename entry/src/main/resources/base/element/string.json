@@ -2,15 +2,15 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "module description"
+      "value": "NPS 内网穿透客户端"
     },
     {
       "name": "EntryAbility_desc",
-      "value": "description"
+      "value": "NPS 内网穿透客户端"
     },
     {
       "name": "EntryAbility_label",
-      "value": "label"
+      "value": "NPS客户端"
     }
   ]
 }
