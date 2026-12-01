@@ -6,6 +6,12 @@ export class NpcConfig {
   serverAddr: string = '';
   bridgePort: number = 8024;
   vkey: string = '';
+  /** 服务端 Web API 端点，例如 http://192.168.1.100:8080 */
+  webApiUrl: string = '';
+  /** 服务端管理员用户名（nps.conf 的 web_username） */
+  webUsername: string = '';
+  /** 服务端管理员密码（nps.conf 的 web_password） */
+  webPassword: string = '';
 
   /** 返回 '' 表示校验通过，否则为错误提示 */
   validate(): string {
@@ -37,6 +43,18 @@ export class NpcConfig {
       if (typeof vkey === 'string') {
         cfg.vkey = vkey;
       }
+      const webApiUrl: preferences.ValueType = await prefs.get('webApiUrl', '');
+      if (typeof webApiUrl === 'string') {
+        cfg.webApiUrl = webApiUrl;
+      }
+      const webUsername: preferences.ValueType = await prefs.get('webUsername', '');
+      if (typeof webUsername === 'string') {
+        cfg.webUsername = webUsername;
+      }
+      const webPassword: preferences.ValueType = await prefs.get('webPassword', '');
+      if (typeof webPassword === 'string') {
+        cfg.webPassword = webPassword;
+      }
     } catch (e) {
       // 首次运行无配置，忽略
     }
@@ -48,6 +66,9 @@ export class NpcConfig {
     await prefs.put('serverAddr', this.serverAddr);
     await prefs.put('bridgePort', this.bridgePort);
     await prefs.put('vkey', this.vkey);
+    await prefs.put('webApiUrl', this.webApiUrl);
+    await prefs.put('webUsername', this.webUsername);
+    await prefs.put('webPassword', this.webPassword);
     await prefs.flush();
   }
 }

@@ -1,6 +1,9 @@
 {
   "src": [
     "pages/Index",
-    "pages/Settings"
+    "pages/Settings",
+    "pages/ServerManage",
+    "pages/ClientDetail",
+    "pages/TunnelDetail"
   ]
 }

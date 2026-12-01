@@ -104,6 +104,13 @@ struct Index {
           .fontWeight(FontWeight.Bold)
           .fontColor('#ECEFF1')
         Blank()
+        Text('服务端')
+          .fontSize(16)
+          .fontColor('#90CAF9')
+          .margin({ right: 16 })
+          .onClick(() => {
+            router.pushUrl({ url: 'pages/ServerManage' });
+          })
         Text('设置')
           .fontSize(16)
           .fontColor('#90CAF9')
