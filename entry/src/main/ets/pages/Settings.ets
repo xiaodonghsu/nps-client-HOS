@@ -8,7 +8,6 @@ struct Settings {
   @Local serverAddr: string = '';
   @Local bridgePort: string = '8024';
   @Local vkey: string = '';
-  @Local showVkey: boolean = false;
   @Local webApiUrl: string = '';
   @Local webUsername: string = '';
   @Local webPassword: string = '';
@@ -94,27 +93,18 @@ struct Settings {
               .fontSize(13)
               .fontColor('#90A4AE')
               .width('100%')
-            Row({ space: 8 }) {
-              TextInput({ text: this.vkey, placeholder: '在 nps Web 端新建客户端获取' })
-                .height(48)
-                .fontSize(16)
-                .layoutWeight(1)
-                .fontColor('#ECEFF1')
-                .placeholderColor('#546E7A')
-                .backgroundColor('#1E262E')
-                .showPasswordIcon(true)
-                .type(this.showVkey ? InputType.Normal : InputType.Password)
-                .onChange((value: string) => {
-                  this.vkey = value;
-                })
-              Text(this.showVkey ? '隐藏' : '显示')
-                .fontSize(14)
-                .fontColor('#90CAF9')
-                .onClick(() => {
-                  this.showVkey = !this.showVkey;
-                })
-            }
-            .width('100%')
+            TextInput({ text: this.vkey, placeholder: '在 nps Web 端新建客户端获取' })
+              .height(48)
+              .fontSize(16)
+              .width('100%')
+              .fontColor('#ECEFF1')
+              .placeholderColor('#546E7A')
+              .backgroundColor('#1E262E')
+              .showPasswordIcon(true)
+              .type(InputType.Password)
+              .onChange((value: string) => {
+                this.vkey = value;
+              })
           }
           .width('100%')
 

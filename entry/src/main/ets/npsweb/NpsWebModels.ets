@@ -90,7 +90,7 @@ export class NpsWebClient {
       c.verifyKey = raw.VerifyKey;
     }
     if (typeof raw.Remark === 'string') {
-      c.remark = raw.Remark;
+      c.remark = decodeHtmlEntities(raw.Remark);
     }
     if (typeof raw.Addr === 'string') {
       c.addr = raw.Addr;
@@ -203,7 +203,7 @@ export class NpsWebTunnel {
       t.password = raw.Password;
     }
     if (typeof raw.Remark === 'string') {
-      t.remark = raw.Remark;
+      t.remark = decodeHtmlEntities(raw.Remark);
     }
     if (typeof raw.LocalPath === 'string') {
       t.localPath = raw.LocalPath;
@@ -227,7 +227,7 @@ export class NpsWebTunnel {
         t.clientId = raw.Client.Id;
       }
       if (typeof raw.Client.Remark === 'string') {
-        t.clientRemark = raw.Client.Remark;
+        t.clientRemark = decodeHtmlEntities(raw.Client.Remark);
       }
       if (typeof raw.Client.IsConnect === 'boolean') {
         t.clientIsConnect = raw.Client.IsConnect;
@@ -265,6 +265,21 @@ export const TUNNEL_MODES: string[] = ['tcp', 'udp', 'socks5', 'httpProxy', 'sec
 
 function formField(key: string, value: string): string {
   return `&${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+}
+
+/**
+ * 服务端返回的备注等文本可能经过 HTML 转义（如 Adone&#39;s X5），
+ * 解码后再交给界面展示。&amp; 必须最后处理，避免二次解码。
+ */
+function decodeHtmlEntities(s: string): string {
+  let r: string = s;
+  r = r.replace(/&#39;/g, "'");
+  r = r.replace(/&#34;/g, '"');
+  r = r.replace(/&quot;/g, '"');
+  r = r.replace(/&lt;/g, '<');
+  r = r.replace(/&gt;/g, '>');
+  r = r.replace(/&amp;/g, '&');
+  return r;
 }
 
 /** 客户端新增/修改的表单数据，字段与服务端 /client/add、/client/edit 参数一一对应 */
